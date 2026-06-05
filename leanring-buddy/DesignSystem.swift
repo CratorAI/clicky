@@ -80,10 +80,13 @@ enum DS {
         static let blue100 = Color(hex: "#dbeafe")
         static let blue200 = Color(hex: "#bfdbfe")
         static let blue300 = Color(hex: "#93c5fd")
-        static let blue400 = Color(hex: "#60a5fa")
-        static let blue500 = Color(hex: "#3b82f6")
-        static let blue600 = Color(hex: "#2563eb")
-        static let blue700 = Color(hex: "#1d4ed8")
+        // Note: the 400–700 shades below are repurposed to amber so the whole
+        // accent identity (and the flying cursor) reads amber, while keeping the
+        // `blueNNN` token names and downstream `accent*` aliases unchanged.
+        static let blue400 = Color(hex: "#fb923c")
+        static let blue500 = Color(hex: "#f97316")
+        static let blue600 = Color(hex: "#ea580c")
+        static let blue700 = Color(hex: "#c2410c")
         static let blue800 = Color(hex: "#1e40af")
         static let blue900 = Color(hex: "#1e3a8a")
         static let blue950 = Color(hex: "#172554")
@@ -138,10 +141,10 @@ enum DS {
 
         // ── Overlay Cursor ───────────────────────────────────────────
 
-        /// The blue cursor/bubble color used in OverlayWindow.
+        /// The amber cursor/bubble color used in OverlayWindow.
         /// Kept distinct from the accent since it serves a different purpose
         /// (screen overlay vs in-app UI).
-        static let overlayCursorBlue = Color(hex: "#3380FF")
+        static let overlayCursorBlue = Color(hex: "#f97316")
 
         // ── Floating Button Gradient ─────────────────────────────────
 

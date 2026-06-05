@@ -170,15 +170,15 @@ struct BlueCursorView: View {
     private let onboardingVideoPlayerWidth: CGFloat = 330
     private let onboardingVideoPlayerHeight: CGFloat = 186
 
-    private let fullWelcomeMessage = "hey! i'm clicky"
+    private let fullWelcomeMessage = "Hey! I'm Craty"
 
     private let navigationPointerPhrases = [
-        "right here!",
-        "this one!",
-        "over here!",
-        "click this!",
-        "here it is!",
-        "found it!"
+        "Right here!",
+        "This one!",
+        "Over here!",
+        "Click this!",
+        "Here it is!",
+        "Found it!"
     ]
 
     var body: some View {
@@ -585,7 +585,7 @@ struct BlueCursorView: View {
         // if available, otherwise fall back to a random pointer phrase
         let pointerPhrase = companionManager.detectedElementBubbleText
             ?? navigationPointerPhrases.randomElement()
-            ?? "right here!"
+            ?? "Right here!"
 
         streamNavigationBubbleCharacter(phrase: pointerPhrase, characterIndex: 0) {
             // All characters streamed — hold for 3 seconds, then fly back
