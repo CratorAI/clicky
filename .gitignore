@@ -6,3 +6,8 @@ build/
 releases/
 .claude/
 coding-plans/
+
+# Xcode per-user state
+leanring-buddy.xcodeproj/xcuserdata/
+# Wrangler local cache
+worker/.wrangler/
