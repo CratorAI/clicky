@@ -263,7 +263,7 @@ final class BuddyDictationManager: NSObject, ObservableObject {
     }
 
     private let transcriptionProvider: any BuddyTranscriptionProvider
-    private let audioEngine = AVAudioEngine()
+    private var audioEngine = AVAudioEngine()
     private var activeTranscriptionSession: (any BuddyStreamingTranscriptionSession)?
     private var activeStartSource: BuddyDictationStartSource?
     private var draftCallbacks: BuddyDictationDraftCallbacks?
@@ -546,8 +546,28 @@ final class BuddyDictationManager: NSObject, ObservableObject {
         self.activeTranscriptionSession = activeTranscriptionSession
         print("🎙️ BuddyDictationManager: provider ready, starting audio engine")
 
+        // Recreate the audio engine for each session so it re-reads the CURRENT
+        // hardware input format. A long-lived engine caches the input format from
+        // when it was first created; if the audio device or sample rate later
+        // changes (e.g. a Bluetooth headset switching into hands-free mode at
+        // 24kHz), the cached format goes stale and installTap crashes with an
+        // uncatchable "format mismatch" Obj-C exception.
+        audioEngine.stop()
+        audioEngine = AVAudioEngine()
+
         let inputNode = audioEngine.inputNode
         let inputFormat = inputNode.outputFormat(forBus: 0)
+
+        // Guard against an invalid hardware format (e.g. 0 Hz right after a route
+        // change), which would otherwise crash installTap. Failing here surfaces a
+        // friendly error instead of a hard crash.
+        guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
+            throw NSError(
+                domain: "BuddyDictationManager",
+                code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "the microphone isn't available right now. try again in a moment."]
+            )
+        }
 
         inputNode.removeTap(onBus: 0)
         inputNode.installTap(onBus: 0, bufferSize: 1024, format: inputFormat) { [weak self] buffer, _ in

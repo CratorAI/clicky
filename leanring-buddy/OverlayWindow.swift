@@ -70,6 +70,78 @@ struct Triangle: Shape {
     }
 }
 
+// Pointer cursor silhouette, converted from the "cursor-alt" SVG (24x24 viewBox).
+// The artwork is authored with its tip pointing up-left; we pre-rotate it so the
+// tip points straight up, matching the orientation the old Triangle had. This
+// keeps every existing rotation value working unchanged — the idle -35° tilt and
+// the +90° aiming offset both still assume a tip-up shape.
+struct PointerCursorShape: Shape {
+    /// Degrees to rotate the raw SVG artwork so its tip points straight up.
+    /// The cursor-alt tip sits ~45° to the left of vertical; tweak if the idle
+    /// tilt or pointing aim looks slightly off.
+    private static let tipUpCorrectionDegrees: CGFloat = 45
+
+    func path(in rect: CGRect) -> Path {
+        var artwork = Path()
+        artwork.move(to: CGPoint(x: 17.2607, y: 12.4008))
+        artwork.addCurve(to: CGPoint(x: 20.7035, y: 10.0084),
+                         control1: CGPoint(x: 19.3774, y: 11.2626),
+                         control2: CGPoint(x: 20.4357, y: 10.6935))
+        artwork.addCurve(to: CGPoint(x: 20.5276, y: 8.20587),
+                         control1: CGPoint(x: 20.9359, y: 9.41393),
+                         control2: CGPoint(x: 20.8705, y: 8.74423))
+        artwork.addCurve(to: CGPoint(x: 16.6872, y: 6.52425),
+                         control1: CGPoint(x: 20.1324, y: 7.58551),
+                         control2: CGPoint(x: 18.984, y: 7.23176))
+        artwork.addLine(to: CGPoint(x: 8.00612, y: 3.85014))
+        artwork.addCurve(to: CGPoint(x: 4.45846, y: 3.19669),
+                         control1: CGPoint(x: 6.06819, y: 3.25318),
+                         control2: CGPoint(x: 5.09923, y: 2.95471))
+        artwork.addCurve(to: CGPoint(x: 3.27285, y: 4.41993),
+                         control1: CGPoint(x: 3.90068, y: 3.40733),
+                         control2: CGPoint(x: 3.46597, y: 3.85584))
+        artwork.addCurve(to: CGPoint(x: 4.03681, y: 7.94545),
+                         control1: CGPoint(x: 3.051, y: 5.06794),
+                         control2: CGPoint(x: 3.3796, y: 6.02711))
+        artwork.addLine(to: CGPoint(x: 6.94793, y: 16.4429))
+        artwork.addCurve(to: CGPoint(x: 8.80519, y: 20.3574),
+                         control1: CGPoint(x: 7.75632, y: 18.8025),
+                         control2: CGPoint(x: 8.16052, y: 19.9824))
+        artwork.addCurve(to: CGPoint(x: 10.6354, y: 20.4507),
+                         control1: CGPoint(x: 9.36428, y: 20.6826),
+                         control2: CGPoint(x: 10.0461, y: 20.7174))
+        artwork.addCurve(to: CGPoint(x: 12.8813, y: 16.7454),
+                         control1: CGPoint(x: 11.3149, y: 20.1432),
+                         control2: CGPoint(x: 11.837, y: 19.0106))
+        artwork.addLine(to: CGPoint(x: 13.6528, y: 15.0719))
+        artwork.addCurve(to: CGPoint(x: 14.0159, y: 14.3736),
+                         control1: CGPoint(x: 13.819, y: 14.7113),
+                         control2: CGPoint(x: 13.9021, y: 14.531))
+        artwork.addCurve(to: CGPoint(x: 14.3686, y: 13.9984),
+                         control1: CGPoint(x: 14.1168, y: 14.2338),
+                         control2: CGPoint(x: 14.2354, y: 14.1078))
+        artwork.addCurve(to: CGPoint(x: 15.0433, y: 13.5932),
+                         control1: CGPoint(x: 14.5188, y: 13.8752),
+                         control2: CGPoint(x: 14.6936, y: 13.7812))
+        artwork.closeSubpath()
+
+        // Center the artwork on the origin, rotate the tip upright, then scale to
+        // fit the requested rect while preserving aspect ratio.
+        let rawBounds = artwork.boundingRect
+        let centeredUpright = artwork
+            .applying(CGAffineTransform(translationX: -rawBounds.midX, y: -rawBounds.midY))
+            .applying(CGAffineTransform(rotationAngle: Self.tipUpCorrectionDegrees * .pi / 180))
+
+        let uprightBounds = centeredUpright.boundingRect
+        let scale = min(rect.width / uprightBounds.width, rect.height / uprightBounds.height)
+        let fitTransform = CGAffineTransform(translationX: rect.midX, y: rect.midY)
+            .scaledBy(x: scale, y: scale)
+            .translatedBy(x: -uprightBounds.midX, y: -uprightBounds.midY)
+
+        return centeredUpright.applying(fitTransform)
+    }
+}
+
 // PreferenceKey for tracking bubble size
 struct SizePreferenceKey: PreferenceKey {
     static var defaultValue: CGSize = .zero
@@ -302,9 +374,9 @@ struct BlueCursorView: View {
             // During cursor following: fast spring animation for snappy tracking.
             // During navigation: NO implicit animation — the frame-by-frame bezier
             // timer controls position directly at 60fps for a smooth arc flight.
-            Triangle()
+            PointerCursorShape()
                 .fill(DS.Colors.overlayCursorBlue)
-                .frame(width: 16, height: 16)
+                .frame(width: 18, height: 18)
                 .rotationEffect(.degrees(triangleRotationDegrees))
                 .shadow(color: DS.Colors.overlayCursorBlue, radius: 8 + (buddyFlightScale - 1.0) * 20, x: 0, y: 0)
                 .scaleEffect(buddyFlightScale)
